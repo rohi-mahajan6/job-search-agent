@@ -1,0 +1,24 @@
+# Application Answers: {Company} – {Role}
+
+> Draft answers only. Use verified profile information only. Nothing is submitted without approval.
+
+| Question | Draft answer | Profile source | Status |
+|---|---|---|---|
+| | | | Draft / ⚠️ NEEDS REVIEW / Approved |
+
+## Standard years-of-experience answers (verified)
+
+| Question type | Answer | Source |
+|---|---|---|
+| Total QA experience | [X years] | master-profile.md |
+| Automation testing | [X years] | master-profile.md |
+| Playwright | [X years] | skills-matrix.md → Playwright |
+| JavaScript / TypeScript | [X years] | skills-matrix.md → JavaScript / TypeScript |
+| API automation testing | [X years] | skills-matrix.md → API automation |
+| CI/CD (integrating tests into pipelines) | [X years] ([level]) | skills-matrix.md → Jenkins / CI/CD |
+| AI tools / agents for testing | [X years] | skills-matrix.md → AI tools |
+| [Skills on your Do-Not-Claim list] | 0 / do not claim | Do-Not-Claim list |
+
+## Gaps & Questions
+
+- ⚠️ NEEDS REVIEW:

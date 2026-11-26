@@ -1,0 +1,66 @@
+{
+  "_note": "Copy to config.json and fill in your details. Search matrix for Naukri.com. Keywords are limited to skills verified in profile/skills-matrix.md. Edit freely; profile/ stays the source of truth.",
+  "experience_years": 0,
+  "job_age_days": 7,
+  "pages_per_query": 1,
+  "queries": [
+    "senior automation qa engineer, qa automation engineer, playwright",
+    "sdet, test automation, selenium",
+    "senior qa engineer, qa lead, api testing"
+  ],
+  "modes": [
+    {"name": "Remote",      "priority": 1, "wfhType": 2, "location": null},
+    {"name": "City Hybrid", "priority": 2, "wfhType": 3, "location": "your-city"},
+    {"name": "City Office", "priority": 3, "wfhType": 0, "location": "your-city"}
+  ],
+  "_salary_note": "Your expected CTC and the 'significantly low' threshold, in LPA. 0 disables salary flags.",
+  "expected_ctc_lpa": 0,
+  "significantly_low_lpa": 0,
+
+  "_skill_aliases_note": "Each key MUST be a skill row name in profile/skills-matrix.md (checked at runtime). Values are lowercase phrases searched in posting text. Level is read from the profile, not from here.",
+  "skill_aliases": {
+    "Playwright": ["playwright"],
+    "Selenium": ["selenium", "webdriver"],
+    "Appium": ["appium"],
+    "Maestro": ["maestro"],
+    "TestNG / JUnit": ["testng", "junit"],
+    "Page Object Model (POM)": ["page object", "pom"],
+    "Postman": ["postman"],
+    "REST Assured": ["rest assured", "restassured", "rest-assured"],
+    "SQL": ["sql"],
+    "Charles Proxy": ["charles"],
+    "Java": ["java"],
+    "JavaScript / TypeScript": ["javascript", "typescript"],
+    "Python": ["python"],
+    "Git / GitHub": ["git", "github"],
+    "Jenkins / CI/CD": ["jenkins", "ci/cd", "ci cd", "continuous integration"],
+    "Manual Testing": ["manual testing", "manual"],
+    "Functional Testing": ["functional testing"],
+    "Regression Testing": ["regression"],
+    "Mobile app testing (Android)": ["android", "mobile testing", "mobile app testing"],
+    "Agile / Scrum": ["agile", "scrum"],
+    "FinTech / trading platforms": ["fintech", "trading", "stock market", "capital market", "brokerage"],
+    "Smoke / Integration / UAT testing": ["uat", "smoke", "integration testing"],
+    "Exploratory testing": ["exploratory"],
+    "Cross-browser testing": ["cross-browser", "cross browser"]
+  },
+  "api_testing_aliases": ["api testing", "api automation", "rest api", "api test"],
+
+  "_off_target_note": "Title terms for platform/domain-specialist roles outside the verified profile. Career alignment drops to 20 (still listed, never hidden).",
+  "off_target_title_terms": ["sap", "oracle", "salesforce", "servicenow", "workday", "dynamics", "guidewire", "network", "networking",
+    "power bi", "etl", "data warehouse", "hardware", "embedded", "firmware", "rpa", "uipath", "ai engineer", "ai automation",
+    "performance", "security", "penetration", "knx", "plc", "scada", "devops"],
+
+  "_gap_terms_note": "Terms that are NOT verified (Do-Not-Claim list or absent from profile). A hit is flagged as a gap, never claimed.",
+  "gap_terms": {
+    "Kafka": ["kafka"], "JMeter": ["jmeter"], "Maven": ["maven"], "Gradle": ["gradle"],
+    "iOS automation": ["xcuitest", "ios automation"], "Data-driven testing": ["data-driven", "data driven"],
+    "Cypress": ["cypress"], "WebdriverIO": ["webdriverio", "wdio"], "C# / .NET": ["c#", ".net"],
+    "Docker": ["docker"], "Kubernetes": ["kubernetes", "k8s"], "AWS": ["aws"], "Azure": ["azure"], "GCP": ["gcp"],
+    "Performance testing": ["performance testing", "load testing", "k6", "loadrunner", "gatling"],
+    "Cucumber / BDD": ["cucumber", "bdd", "gherkin"], "Robot Framework": ["robot framework"],
+    "Security testing": ["security testing", "penetration"], "Microservices": ["microservices"],
+    "Salesforce": ["salesforce"], "SAP": ["sap "], "ETL / Data testing": ["etl", "data warehouse"],
+    "Golang": ["golang"], "Karate": ["karate"], "Test architecture / framework design (advanced)": ["test architect", "framework architect"]
+  }
+}

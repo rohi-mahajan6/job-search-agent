@@ -1,0 +1,62 @@
+# Naukri.com Workflow — Runbook
+
+Repeatable flow: **Search → Filter → Collect → Prescreen/Rank → Detail + integrity gate → Full analysis → Prepare application → Apply (stop before final submission)**.
+All rules in `CLAUDE.md` apply. `profile/` is the only source of truth and is never edited by this workflow.
+
+## How it works
+
+| Piece | Role |
+|---|---|
+| Chrome + Claude in Chrome | Uses the user's own logged-in Naukri session. Pages are client-rendered, and Naukri's JSON API requires a signed token, so we read rendered pages only. |
+| `config.json` | Search matrix: queries (verified skills/roles only) × modes (Remote → [Your City] Hybrid → [Your City] Office), your experience years, posted ≤ 7 days. Skill aliases map to **row names in `profile/skills-matrix.md`**; levels are read from the profile at runtime. |
+| `extract_search.js` / `extract_detail.js` | In-page extractors (read-only, no clicks). They POST JSON to the local receiver and return a one-line summary. |
+| `naukri.py serve` | Receiver bound to **127.0.0.1:8765**, accepts only `Origin: https://www.naukri.com` and `search_*/detail_*.json` names, writes into `naukri/runs/YYYY-MM-DD/`. |
+| `naukri.py` | `urls`, `ingest-search`, `rank`, `ingest-detail`, `shortlist`, `status`. |
+
+URL filters: `wfhType=2` Remote, `3` Hybrid, `0` Work from office · `experience=<years>` · `jobAge=7` · `l=<your-city>`.
+
+## Run steps (Claude does these when the user says "run Naukri search")
+
+1. **Receiver:** `python naukri/naukri.py serve` (background).
+2. **URLs:** `python naukri/naukri.py urls` → 9 search URLs in priority order.
+3. **Collect:** for each URL, navigate the tab, then run `extract_search.js` with `const NAME='search_<remote|hybrid|office>_<n>';` prepended. Use `browser_batch` (navigate + extract pairs). Keep volume low: page 1 only unless asked (`pages_per_query`).
+4. **Rank:** `python naukri/naukri.py ingest-search` → `runs/<date>/ranking.md` + `candidates.json`.
+   - Dedupes across queries and against `applications/tracker.csv` (Naukri ID, plus fuzzy company+title → "possible duplicate", e.g. same job found on LinkedIn).
+   - Sort: location pass → not already tracked → Strong/Good/Stretch → Remote/Hybrid/Office → score.
+   - **Prescreen is a keyword heuristic**, not the final Match_Score. Behavioral is fixed at 60 (not assessable from a listing). Off-target platform titles (SAP, Oracle, network, etc.) are pushed down, not hidden.
+5. **Pick:** present the top new jobs to the user (or take the top ~10 Strong/Good).
+6. **Detail:** navigate to each job, run `extract_detail.js`, then `python naukri/naukri.py ingest-detail naukri/runs/<date>/detail_<id>.json`:
+   - runs `posting_guard.py` (report any ⚠ to the user),
+   - saves the posting verbatim to `jobs/discovered/YYYY-MM-DD_company_role.md`,
+   - adds a tracker row `DISCOVERED` (Match_Score left blank until full analysis).
+   - Always check the detail location: a card that says "Remote" may say "Hiring office located in X" (fine for remote) or a hybrid job may be in another city (location FAIL).
+7. **Analyse:** full analysis using `templates/job-analysis-template.md` with CLAUDE.md scoring (Tech 30 / Exp 25 / Behavioral 15 / Career 30), every match cited to `profile/`. Good fits: `python naukri/naukri.py shortlist <id>` (creates the folder, copies the posting + templates, sets `SHORTLISTED`).
+8. **Prepare:** tailored resume (`scripts/md_to_resume.py`), `application-answers.md`, traceability check, Gaps & Questions → `python naukri/naukri.py status <id> READY_FOR_REVIEW`.
+9. **User reviews and approves** → `status <id> APPROVED --user-confirmed --note "..."`.
+
+## Applying — where Claude stops
+
+Each job has an `apply_type` (from the detail page):
+
+| apply_type | What happens | Claude's stop point |
+|---|---|---|
+| `naukri` | Naukri's **Apply** button submits **immediately** with the user's **Naukri profile resume** (not the tailored one). It may then open a recruiter questionnaire panel. | **Clicking Apply is itself the final submission.** Claude never clicks it without explicit approval *for that specific job*. If a questionnaire appears, Claude fills it only from `application-answers.md`/`profile/` and stops before its final Save/Submit for confirmation. Legal, eligibility and salary-history questions are left to the user unless answered in `profile/`. |
+| `company_site` | Opens an external ATS (Workday, Greenhouse, etc.). | Account creation/sign-in, ToS and uploads need the user's approval. Claude fills the form from prepared answers and **stops before Submit**. |
+| `applied` | Already applied on Naukri. | Tell the user, check the tracker. |
+
+Notes:
+- Naukri apply sends the resume currently on the Naukri profile. Replacing it with a tailored resume changes the user's Naukri account, so it **requires explicit approval**. Default: do not touch it; flag it in Gaps & Questions.
+- The "Follow <company> as you apply" checkbox next to Apply: leave as the user prefers (ask once).
+- `APPLIED` is recorded only after the user confirms submission: `status <id> APPLIED --user-confirmed`.
+- `status` refuses user-only statuses (APPROVED, APPLIED, SKIPPED, …) without `--user-confirmed`.
+
+## Known limits
+
+- Naukri's page markup (CSS module class names) can change; extractors match on stable fragments (`srp-jobtuple-wrapper`, `jhc__exp_`, `job-desc-container`). If a run returns 0 rows or empty fields, re-inspect the page.
+- Many Infosys/Capgemini listings are bulk reposts; the dedupe catches identical IDs only.
+- "Posted N days ago" on Naukri can reflect a refresh; the ID prefix (DDMMYY) often shows the original posting date.
+
+## Change log
+
+- Optional: criteria-based auto-apply can be enabled by the user (see `CLAUDE.md` §6b). Per-job approval is then no longer required for Naukri one-click Apply when all the criteria hold.
+- **Closing a recruiter questionnaire that offers "Skip this question" submits the application**. Questionnaires without a skip option are rejected (406) when closed. To abandon a job with a skippable question, navigate away instead of closing the panel, then verify the job page does not show "Applied".

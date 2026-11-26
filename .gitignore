@@ -1,0 +1,46 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+venv/
+.venv/
+env/
+
+# ---------- Environment / secrets ----------
+.env
+.env.*
+!.env.example
+
+# ---------- Personal data (keep local, never push) ----------
+# Verified profile, resumes, saved job postings, and application history
+profile/
+resume/
+jobs/
+applications/
+naukri/runs/
+
+# Personal config and docs (public versions are the *.example files)
+CLAUDE.md
+naukri/config.json
+naukri/RUNBOOK.md
+templates/application-answers-template.md
+
+# Personal one-off report script (contains job search data)
+scripts/build_tracker_xlsx.py
+
+# ---------- Generated documents ----------
+*.docx
+*.pdf
+*.xlsx
+~$*
+
+# ---------- Editor / OS ----------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Local Claude Code settings ----------
+.claude/settings.local.json
